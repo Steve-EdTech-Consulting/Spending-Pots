@@ -425,6 +425,46 @@
             ></pre>
           </section>
 
+          <!-- Backup Reminder Banner (optional, enabled in Settings) -->
+          <section
+            id="backup-reminder-banner"
+            aria-label="Backup reminder"
+            class="hidden mb-6 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#131A26] p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Remember to save a backup
+                  </h2>
+                  <p id="backup-reminder-sub" class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Download a JSON copy of your pots, monthly settings, and transactions.
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 pl-13 sm:pl-0">
+                <button
+                  type="button"
+                  id="backup-reminder-dismiss-btn"
+                  class="min-h-[40px] px-3.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
+                >
+                  Dismiss
+                </button>
+                <button
+                  type="button"
+                  id="backup-reminder-save-btn"
+                  class="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 transition-colors inline-flex items-center gap-1.5"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Save Backup</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
           <!-- TAB 1: Pots -->
           <div id="panel-pots" role="tabpanel" aria-labelledby="tab-btn-pots">
             <!-- Total Balance Hero Card -->
@@ -1053,6 +1093,35 @@
                   </div>
                   <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                 </button>
+
+                <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <i data-lucide="bell" class="w-5 h-5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Backup Reminder
+                      </p>
+                      <p id="backup-reminder-status" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Remind me to save a backup whenever I open the app
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="backup-reminder-toggle"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Toggle backup reminder"
+                    class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-slate-200 dark:bg-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
+                  >
+                    <span
+                      id="backup-reminder-thumb"
+                      class="pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform"
+                    ></span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2079,6 +2148,8 @@
         let reportsMonthKey = null;
         let pendingImportData = null;
         let importMode = 'merge'; // 'merge' | 'replace'
+        let backupReminderHandledThisVisit = false;
+        let appHiddenAt = null;
         let toastTimer = null;
 
         const SUPABASE_SETUP_SQL = `-- Run in Supabase Dashboard -> SQL Editor
@@ -2461,6 +2532,13 @@ notify pgrst, 'reload schema';`;
         const importFileInput = document.getElementById('import-file-input');
         const importJsonBtn = document.getElementById('import-json-btn');
         const exportJsonBtn = document.getElementById('export-json-btn');
+        const backupReminderBanner = document.getElementById('backup-reminder-banner');
+        const backupReminderSub = document.getElementById('backup-reminder-sub');
+        const backupReminderSaveBtn = document.getElementById('backup-reminder-save-btn');
+        const backupReminderDismissBtn = document.getElementById('backup-reminder-dismiss-btn');
+        const backupReminderToggle = document.getElementById('backup-reminder-toggle');
+        const backupReminderThumb = document.getElementById('backup-reminder-thumb');
+        const backupReminderStatus = document.getElementById('backup-reminder-status');
         const refreshPotsBtn = document.getElementById('refresh-pots-btn');
         const refreshIcon = document.getElementById('refresh-icon');
         const refreshLabel = document.getElementById('refresh-label');
@@ -2988,9 +3066,8 @@ notify pgrst, 'reload schema';`;
 
         function isRowInActiveScope(row) {
           if (!row || !currentUser) return false;
-          if (activeWorkspaceId) {
-            if (row.workspace_id) return String(row.workspace_id) === String(activeWorkspaceId);
-            return !row.user_id || String(row.user_id) === String(currentUser.id);
+          if (activeWorkspaceId && hasSupabaseSharingSchema) {
+            return Boolean(row.workspace_id) && String(row.workspace_id) === String(activeWorkspaceId);
           }
           if (row.workspace_id) return false;
           return !row.user_id || String(row.user_id) === String(currentUser.id);
@@ -3329,11 +3406,28 @@ notify pgrst, 'reload schema';`;
 
           if (!hasSupabaseTxTable) return;
           try {
-            const { data, error } = await supabaseClient
+            let txQuery = supabaseClient
               .from('transactions')
               .select('*')
               .order('created_at', { ascending: false })
               .limit(1000);
+            if (activeWorkspaceId && hasSupabaseSharingSchema) {
+              txQuery = txQuery.eq('workspace_id', activeWorkspaceId);
+            } else if (hasSupabaseSharingSchema) {
+              txQuery = txQuery.is('workspace_id', null);
+            }
+
+            let { data, error } = await txQuery;
+            if (error && isMissingColumnError(error)) {
+              if (/workspace_id/i.test(error.message || '')) hasSupabaseSharingSchema = false;
+              const fallbackRes = await supabaseClient
+                .from('transactions')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(1000);
+              data = fallbackRes.data;
+              error = fallbackRes.error;
+            }
 
             if (error) {
               if (isMissingTableError(error)) {
@@ -3361,11 +3455,13 @@ notify pgrst, 'reload schema';`;
                   });
                 });
 
-              // Merge remote with any local-only transactions
+              // Merge remote with any unsynced local-only transactions
               const byId = new Map();
               remote.forEach((t) => byId.set(String(t.id), t));
               transactions.forEach((t) => {
-                if (!byId.has(String(t.id))) byId.set(String(t.id), t);
+                if (!byId.has(String(t.id)) && !isUuid(t.id)) {
+                  byId.set(String(t.id), t);
+                }
               });
               transactions = sortTransactions(Array.from(byId.values()));
               saveLocalTransactions(transactions);
@@ -3833,12 +3929,37 @@ notify pgrst, 'reload schema';`;
             let topUpsApplied = 0;
 
             try {
+              const prevScopeKey = getScopeKey();
               await fetchSharedWorkspace();
+              const nextScopeKey = getScopeKey();
+              if (prevScopeKey !== nextScopeKey) {
+                pots = [];
+                transactions = [];
+                autoDeductions = [];
+                potsHeaderMonthKey = null;
+                reportsMonthKey = null;
+              }
 
-              const { data, error } = await supabaseClient
+              let potsQuery = supabaseClient
                 .from('pots')
                 .select('*')
                 .order('id', { ascending: true });
+              if (activeWorkspaceId && hasSupabaseSharingSchema) {
+                potsQuery = potsQuery.eq('workspace_id', activeWorkspaceId);
+              } else if (hasSupabaseSharingSchema) {
+                potsQuery = potsQuery.is('workspace_id', null);
+              }
+
+              let { data, error } = await potsQuery;
+              if (error && isMissingColumnError(error)) {
+                if (/workspace_id/i.test(error.message || '')) hasSupabaseSharingSchema = false;
+                const fallbackPots = await supabaseClient
+                  .from('pots')
+                  .select('*')
+                  .order('id', { ascending: true });
+                data = fallbackPots.data;
+                error = fallbackPots.error;
+              }
 
               if (error) throw error;
 
@@ -3919,6 +4040,10 @@ notify pgrst, 'reload schema';`;
               renderTransactions();
               renderDashboard();
 
+              if (syncSucceeded) {
+                maybeShowBackupReminder();
+              }
+
               if (syncSucceeded && confirmSync) {
                 const potLabel = pots.length === 1 ? '1 pot' : `${pots.length} pots`;
                 if (storageMode === 'local') {
@@ -3968,7 +4093,14 @@ notify pgrst, 'reload schema';`;
                   }
                   renderDashboard();
                 } else if (eventType === 'UPDATE' && payload.new) {
-                  if (!isRowInActiveScope(payload.new)) return;
+                  if (!isRowInActiveScope(payload.new)) {
+                    const nextPots = pots.filter((p) => String(p.id) !== String(payload.new.id));
+                    if (nextPots.length !== pots.length) {
+                      pots = nextPots;
+                      renderDashboard();
+                    }
+                    return;
+                  }
                   const next = normalizePot(payload.new);
                   const idx = pots.findIndex((p) => String(p.id) === String(next.id));
                   if (idx !== -1) {
@@ -3993,7 +4125,18 @@ notify pgrst, 'reload schema';`;
               (payload) => {
                 const eventType = payload.eventType;
                 if ((eventType === 'INSERT' || eventType === 'UPDATE') && payload.new) {
-                  if (!isRowInActiveScope(payload.new)) return;
+                  if (!isRowInActiveScope(payload.new)) {
+                    const nextTxs = transactions.filter(
+                      (t) => String(t.id) !== String(payload.new.id)
+                    );
+                    if (nextTxs.length !== transactions.length) {
+                      transactions = nextTxs;
+                      saveLocalTransactions(transactions);
+                      renderTransactions();
+                      renderDashboard();
+                    }
+                    return;
+                  }
                   if (realtimeTxSyncTimer) {
                     clearTimeout(realtimeTxSyncTimer);
                     realtimeTxSyncTimer = null;
@@ -4017,7 +4160,17 @@ notify pgrst, 'reload schema';`;
               (payload) => {
                 const eventType = payload.eventType;
                 if ((eventType === 'INSERT' || eventType === 'UPDATE') && payload.new) {
-                  if (!isRowInActiveScope(payload.new)) return;
+                  if (!isRowInActiveScope(payload.new)) {
+                    const nextRules = autoDeductions.filter(
+                      (r) => String(r.id) !== String(payload.new.id)
+                    );
+                    if (nextRules.length !== autoDeductions.length) {
+                      autoDeductions = nextRules;
+                      saveLocalAutoDeductions(autoDeductions);
+                      renderAutoDeductions();
+                    }
+                    return;
+                  }
                   const nextRule = normalizeAutoDeduction(payload.new);
                   autoDeductions = sortAutoDeductions([
                     nextRule,
@@ -4038,7 +4191,13 @@ notify pgrst, 'reload schema';`;
               'postgres_changes',
               { event: '*', schema: 'public', table: 'workspace_members' },
               () => {
-                fetchSharedWorkspace().then(() => renderSettings());
+                const prevScope = getScopeKey();
+                fetchSharedWorkspace().then(() => {
+                  renderSettings();
+                  if (getScopeKey() !== prevScope) {
+                    fetchPots(false, false);
+                  }
+                });
               }
             )
             .subscribe();
@@ -4200,14 +4359,6 @@ notify pgrst, 'reload schema';`;
 
           const potLabel = pots.length === 1 ? '1 pot' : `${pots.length} pots`;
           const metaParts = [`<span>${potLabel}</span>`];
-
-          if (activeWorkspaceId) {
-            const memberCnt = Math.max(1, workspaceMembers.length);
-            metaParts.push('<span aria-hidden="true">·</span>');
-            metaParts.push(
-              `<span class="font-medium text-slate-600 dark:text-slate-300">Shared (${memberCnt})</span>`
-            );
-          }
 
           if (totalMonthly > 0) {
             metaParts.push('<span aria-hidden="true">·</span>');
@@ -4541,10 +4692,26 @@ notify pgrst, 'reload schema';`;
           }
 
           try {
-            const { data, error } = await supabaseClient
+            let autoQuery = supabaseClient
               .from('auto_deductions')
               .select('*')
               .order('day_of_month', { ascending: true });
+            if (activeWorkspaceId && hasSupabaseSharingSchema) {
+              autoQuery = autoQuery.eq('workspace_id', activeWorkspaceId);
+            } else if (hasSupabaseSharingSchema) {
+              autoQuery = autoQuery.is('workspace_id', null);
+            }
+
+            let { data, error } = await autoQuery;
+            if (error && isMissingColumnError(error)) {
+              if (/workspace_id/i.test(error.message || '')) hasSupabaseSharingSchema = false;
+              const fallbackAuto = await supabaseClient
+                .from('auto_deductions')
+                .select('*')
+                .order('day_of_month', { ascending: true });
+              data = fallbackAuto.data;
+              error = fallbackAuto.error;
+            }
 
             if (error) {
               if (isMissingTableError(error)) {
@@ -5379,6 +5546,118 @@ notify pgrst, 'reload schema';`;
           });
         }
 
+        function getBackupPrefStorageKey() {
+          return currentUser ? `pocket_pots_backup_pref_${currentUser.id}` : null;
+        }
+
+        function loadBackupPref() {
+          const key = getBackupPrefStorageKey();
+          if (!key) return { enabled: false, lastBackupAt: null };
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return { enabled: false, lastBackupAt: null };
+            const parsed = JSON.parse(raw);
+            return {
+              enabled: Boolean(parsed && parsed.enabled),
+              lastBackupAt: parsed && parsed.lastBackupAt ? String(parsed.lastBackupAt) : null,
+            };
+          } catch (_e) {
+            return { enabled: false, lastBackupAt: null };
+          }
+        }
+
+        function saveBackupPref(nextPref) {
+          const key = getBackupPrefStorageKey();
+          if (!key) return;
+          try {
+            localStorage.setItem(key, JSON.stringify({
+              enabled: Boolean(nextPref.enabled),
+              lastBackupAt: nextPref.lastBackupAt || null,
+            }));
+          } catch (_e) {}
+        }
+
+        function formatBackupDate(isoStr) {
+          if (!isoStr) return '';
+          const d = new Date(isoStr);
+          if (Number.isNaN(d.getTime())) return '';
+          return d.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          });
+        }
+
+        function renderBackupReminderSetting() {
+          const pref = loadBackupPref();
+          if (backupReminderToggle && backupReminderThumb) {
+            backupReminderToggle.setAttribute('aria-checked', pref.enabled ? 'true' : 'false');
+            backupReminderToggle.className = pref.enabled
+              ? 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-emerald-600 dark:bg-emerald-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100'
+              : 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-slate-200 dark:bg-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100';
+            backupReminderThumb.className = pref.enabled
+              ? 'pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-white shadow-sm transition-transform'
+              : 'pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform';
+          }
+          if (backupReminderStatus) {
+            const lastStr = formatBackupDate(pref.lastBackupAt);
+            const lastSuffix = lastStr ? ` · Last backup ${lastStr}` : '';
+            backupReminderStatus.textContent = pref.enabled
+              ? `On · Reminds you on each visit${lastSuffix}`
+              : `Off · Remind me whenever I open the app${lastSuffix}`;
+          }
+        }
+
+        function hideBackupReminderBanner() {
+          if (backupReminderBanner) backupReminderBanner.classList.add('hidden');
+        }
+
+        function maybeShowBackupReminder() {
+          if (!currentUser || !backupReminderBanner) return;
+          const pref = loadBackupPref();
+          if (!pref.enabled || backupReminderHandledThisVisit) {
+            hideBackupReminderBanner();
+            return;
+          }
+          if (backupReminderSub) {
+            const lastStr = formatBackupDate(pref.lastBackupAt);
+            backupReminderSub.textContent = lastStr
+              ? `Last backup saved on ${lastStr}. Download an updated JSON copy now?`
+              : 'No backup saved on this device yet. Download a JSON copy of your pots and transactions?';
+          }
+          backupReminderBanner.classList.remove('hidden');
+          refreshIcons();
+        }
+
+        if (backupReminderToggle) {
+          backupReminderToggle.addEventListener('click', () => {
+            if (!currentUser) return;
+            const pref = loadBackupPref();
+            const nextEnabled = !pref.enabled;
+            saveBackupPref({ ...pref, enabled: nextEnabled });
+            renderBackupReminderSetting();
+            if (!nextEnabled) {
+              hideBackupReminderBanner();
+              showToast('Backup reminder turned off');
+            } else {
+              showToast("Backup reminder enabled — you'll be reminded when opening the app");
+            }
+          });
+        }
+
+        if (backupReminderDismissBtn) {
+          backupReminderDismissBtn.addEventListener('click', () => {
+            backupReminderHandledThisVisit = true;
+            hideBackupReminderBanner();
+          });
+        }
+
+        if (backupReminderSaveBtn) {
+          backupReminderSaveBtn.addEventListener('click', () => {
+            exportBackupJson();
+          });
+        }
+
         function renderSettings() {
           if (settingsUserEmail) {
             settingsUserEmail.textContent = currentUser ? currentUser.email || '' : '';
@@ -5396,6 +5675,7 @@ notify pgrst, 'reload schema';`;
               settingsStorageMode.textContent = `Supabase Cloud real-time sync active${syncedSuffix}`;
             }
           }
+          renderBackupReminderSetting();
           renderSharedWorkspace();
           renderAutoDeductions();
         }
@@ -7063,6 +7343,11 @@ notify pgrst, 'reload schema';`;
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
+          const pref = loadBackupPref();
+          saveBackupPref({ ...pref, lastBackupAt: new Date().toISOString() });
+          backupReminderHandledThisVisit = true;
+          hideBackupReminderBanner();
+          renderBackupReminderSetting();
           showToast(
             `Exported ${payload.pots.length} pots & ${payload.transactions.length} transactions`
           );
@@ -7825,6 +8110,9 @@ notify pgrst, 'reload schema';`;
             activeTab = 'pots';
             if (syncConfirmationText) syncConfirmationText.classList.add('hidden');
             supabaseSetupBanner.classList.add('hidden');
+            hideBackupReminderBanner();
+            backupReminderHandledThisVisit = false;
+            appHiddenAt = null;
             unsubscribeRealtime();
             closeTxModal();
             closePotModal();
@@ -7853,11 +8141,19 @@ notify pgrst, 'reload schema';`;
 
         window.addEventListener('pageshow', (e) => {
           if (e.persisted && currentUser) {
+            backupReminderHandledThisVisit = false;
             fetchPots(true, true);
           }
         });
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
+          if (document.visibilityState === 'hidden') {
+            appHiddenAt = Date.now();
+          } else if (document.visibilityState === 'visible') {
+            if (appHiddenAt && Date.now() - appHiddenAt > 60000) {
+              backupReminderHandledThisVisit = false;
+              maybeShowBackupReminder();
+            }
+            appHiddenAt = null;
             checkMonthlyRolloverOnResume();
             if (
               currentUser &&
