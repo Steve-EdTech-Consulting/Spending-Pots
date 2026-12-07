@@ -1384,7 +1384,7 @@
     >
       <div
         id="tx-modal-panel"
-        class="w-full sm:max-w-md bg-white dark:bg-[#131A26] rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7"
+        class="w-full sm:max-w-md bg-white dark:bg-[#131A26] rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7 max-h-[92dvh] overflow-y-auto"
       >
         <!-- Mobile Drag Handle -->
         <div class="w-10 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
@@ -1469,18 +1469,32 @@
             </button>
           </div>
 
-          <!-- Optional Note -->
-          <div>
-            <label for="tx-note" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-              Note (optional)
-            </label>
-            <input
-              id="tx-note"
-              type="text"
-              maxlength="60"
-              placeholder="e.g. Morning coffee, Weekly shop"
-              class="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-slate-100/15 focus:border-slate-900 dark:focus:border-slate-300 transition-colors"
-            />
+          <!-- Optional Note & Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div class="sm:col-span-3">
+              <label for="tx-note" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                Note (optional)
+              </label>
+              <input
+                id="tx-note"
+                type="text"
+                maxlength="60"
+                placeholder="e.g. Morning coffee, Weekly shop"
+                class="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-slate-100/15 focus:border-slate-900 dark:focus:border-slate-300 transition-colors"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="tx-date" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                Date
+              </label>
+              <input
+                id="tx-date"
+                type="date"
+                required
+                class="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-medium bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-slate-100/15 focus:border-slate-900 dark:focus:border-slate-300 transition-colors"
+              />
+            </div>
           </div>
 
           <!-- Live Balance Preview & Error -->
@@ -2645,6 +2659,7 @@ notify pgrst, 'reload schema';`;
         const txForm = document.getElementById('tx-form');
         const txAmountInput = document.getElementById('tx-amount');
         const txNoteInput = document.getElementById('tx-note');
+        const txDateInput = document.getElementById('tx-date');
         const txProjectedBalance = document.getElementById('tx-projected-balance');
         const txError = document.getElementById('tx-error');
         const txSubmitBtn = document.getElementById('tx-submit-btn');
@@ -6987,6 +7002,7 @@ notify pgrst, 'reload schema';`;
           txPotCurrent.textContent = `Current balance: ${formatCurrency(pot.balance)}`;
           txAmountInput.value = '';
           txNoteInput.value = '';
+          if (txDateInput) txDateInput.value = getTodayDateKey(new Date());
           txError.classList.add('hidden');
           txSubmitLabel.textContent = 'Confirm spend';
           updateProjectedBalance();
@@ -7000,6 +7016,7 @@ notify pgrst, 'reload schema';`;
           activeTxPotId = null;
           txAmountInput.value = '';
           txNoteInput.value = '';
+          if (txDateInput) txDateInput.value = '';
           txError.classList.add('hidden');
         }
 
@@ -7038,10 +7055,19 @@ notify pgrst, 'reload schema';`;
             return;
           }
 
+          const dateVal = txDateInput ? txDateInput.value.trim() : getTodayDateKey(new Date());
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+            txError.textContent = 'Select a valid date.';
+            txError.classList.remove('hidden');
+            if (txDateInput) txDateInput.focus();
+            return;
+          }
+
           const isAddToPot = signedSpend < 0;
           const txType = isAddToPot ? 'add' : 'spend';
           const txAmount = roundMoney(Math.abs(signedSpend));
           const newBalance = roundMoney(pot.balance - signedSpend);
+          const createdAtIso = buildUpdatedIsoFromDateInput(dateVal, new Date().toISOString());
 
           txSubmitBtn.disabled = true;
           txSubmitLabel.textContent = 'Updating...';
@@ -7062,7 +7088,7 @@ notify pgrst, 'reload schema';`;
               amount: txAmount,
               balance_after: updated.balance,
               note: txNoteInput.value.trim(),
-              created_at: new Date().toISOString(),
+              created_at: createdAtIso,
             });
 
             if (isAddToPot) {
