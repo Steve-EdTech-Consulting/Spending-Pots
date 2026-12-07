@@ -153,6 +153,7 @@
           >
             <!-- Mode Switcher -->
             <div
+              id="auth-mode-tabs"
               class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl mb-6"
               role="tablist"
               aria-label="Authentication mode"
@@ -177,6 +178,31 @@
               </button>
             </div>
 
+            <!-- Forgot / Recovery Sub-Header -->
+            <div id="auth-submode-header" class="hidden mb-5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2
+                  id="auth-submode-title"
+                  class="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
+                  Reset Password
+                </h2>
+                <button
+                  type="button"
+                  id="auth-back-signin-btn"
+                  class="min-h-[36px] px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                >
+                  Back to Sign In
+                </button>
+              </div>
+              <p
+                id="auth-submode-desc"
+                class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"
+              >
+                Enter your account email and we will send you a password reset link.
+              </p>
+            </div>
+
             <!-- Auth Message Banner -->
             <div
               id="auth-feedback"
@@ -185,7 +211,7 @@
             ></div>
 
             <form id="auth-form" class="space-y-4" novalidate>
-              <div>
+              <div id="auth-email-group">
                 <label
                   for="auth-email"
                   class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
@@ -202,13 +228,23 @@
                 />
               </div>
 
-              <div>
-                <label
-                  for="auth-password"
-                  class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
-                >
-                  Password
-                </label>
+              <div id="auth-password-group">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    id="auth-password-label"
+                    for="auth-password"
+                    class="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    id="forgot-password-btn"
+                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div class="relative">
                   <input
                     id="auth-password"
@@ -226,6 +262,33 @@
                     class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
                   >
                     <i data-lucide="eye" id="toggle-password-icon" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="auth-confirm-password-group" class="hidden">
+                <label
+                  for="auth-confirm-password"
+                  class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                >
+                  Confirm new password
+                </label>
+                <div class="relative">
+                  <input
+                    id="auth-confirm-password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="6"
+                    placeholder="Re-enter your new password"
+                    class="w-full min-h-[48px] pl-4 pr-12 py-2.5 text-base bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-slate-100/15 focus:border-slate-900 dark:focus:border-slate-300 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-confirm-password-btn"
+                    aria-label="Toggle confirm password visibility"
+                    class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
+                  >
+                    <i data-lucide="eye" id="toggle-confirm-password-icon" class="w-4 h-4"></i>
                   </button>
                 </div>
               </div>
@@ -990,6 +1053,139 @@
                   </div>
                   <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                 </button>
+              </div>
+            </div>
+
+            <!-- Shared Pots (2 Users) -->
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-2">
+                Shared Pots
+              </h2>
+              <div class="bg-white dark:bg-[#131A26] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <!-- SQL Migration Notice (shown if sharing tables/RPCs aren't in Supabase yet) -->
+                <div
+                  id="shared-setup-required"
+                  class="hidden rounded-xl border border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 p-3.5 space-y-2.5"
+                >
+                  <p class="text-xs font-semibold">Database update needed for Shared Pots</p>
+                  <p class="text-xs text-amber-800 dark:text-amber-200/90 leading-relaxed">
+                    Run the updated Setup SQL in your Supabase Dashboard SQL Editor to share one set of pots between two accounts.
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      id="shared-copy-sql-btn"
+                      class="min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-900 text-white hover:bg-amber-800 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100 transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      <span>Copy Setup SQL</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="shared-retry-btn"
+                      class="min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 dark:border-amber-800 bg-white/70 dark:bg-amber-950/50 hover:bg-white dark:hover:bg-amber-900/40 transition-colors"
+                    >
+                      Check Again
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Solo State (Create invite code OR join with code) -->
+                <div id="shared-solo-panel" class="space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Share this set of pots
+                      </p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Create an invite code for a second user so you both manage the same pots in real time.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      id="shared-create-btn"
+                      class="min-h-[42px] px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 transition-colors inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50"
+                    >
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                      <span id="shared-create-label">Create Invite Code</span>
+                    </button>
+                  </div>
+
+                  <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800">
+                    <form id="shared-join-form" class="space-y-2" novalidate>
+                      <label
+                        for="shared-join-input"
+                        class="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                      >
+                        Or join another user's pots with an invite code
+                      </label>
+                      <div class="flex items-center gap-2">
+                        <input
+                          id="shared-join-input"
+                          type="text"
+                          maxlength="16"
+                          autocomplete="off"
+                          autocapitalize="characters"
+                          placeholder="e.g. ABCD-1234"
+                          class="flex-1 min-h-[42px] px-3.5 py-2 text-sm font-mono uppercase tracking-wider bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:normal-case placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-slate-100/15 focus:border-slate-900 dark:focus:border-slate-300"
+                        />
+                        <button
+                          type="submit"
+                          id="shared-join-btn"
+                          class="min-h-[42px] px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors shrink-0 disabled:opacity-50"
+                        >
+                          <span id="shared-join-label">Join</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- Active Shared Workspace State -->
+                <div id="shared-active-panel" class="hidden space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Sharing Active</p>
+                        <p id="shared-members-summary" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      id="shared-copy-code-btn"
+                      class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span id="shared-invite-code-text">----</span>
+                      <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
+                    </button>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800">
+                    <ul id="shared-members-list" class="divide-y divide-slate-200/70 dark:divide-slate-800"></ul>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-3 pt-1">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                      Share the invite code above with the other user's account.
+                    </p>
+                    <button
+                      type="button"
+                      id="shared-leave-btn"
+                      class="min-h-[36px] px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 rounded-lg transition-colors shrink-0 disabled:opacity-50"
+                    >
+                      <span id="shared-leave-label">Leave Shared Pots</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p
+                  id="shared-error"
+                  class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 dark:text-red-300 dark:bg-red-950/50 dark:border-red-900/70 rounded-xl px-3 py-2"
+                  role="alert"
+                ></p>
               </div>
             </div>
 
@@ -1840,7 +2036,10 @@
 
         // Application State
         let currentUser = null;
-        let authMode = 'signin'; // 'signin' | 'signup'
+        let authMode = 'signin'; // 'signin' | 'signup' | 'forgot' | 'recovery'
+        let isPasswordRecoveryMode =
+          window.location.hash.includes('type=recovery') ||
+          new URLSearchParams(window.location.search).get('type') === 'recovery';
         let pots = [];
         let transactions = [];
         let autoDeductions = [];
@@ -1850,6 +2049,11 @@
         let hasSupabaseTxAutoCol = true;
         let hasSupabaseAutoDeductTable = true;
         let hasSupabaseMonthlyCols = true;
+        let hasSupabaseSharingSchema = true;
+        let activeWorkspaceId = null;
+        let activeWorkspace = null;
+        let workspaceMembers = [];
+        let leaveWorkspaceConfirmArmed = false;
         let isRollingOverMonthly = false;
         let isRunningAutoDeductions = false;
         let lastRolloverMonthChecked = null;
@@ -1878,9 +2082,26 @@
         let toastTimer = null;
 
         const SUPABASE_SETUP_SQL = `-- Run in Supabase Dashboard -> SQL Editor
+create table if not exists public.workspaces (
+  id uuid primary key default gen_random_uuid(),
+  name text not null default 'Shared Pots',
+  invite_code text not null unique,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.workspace_members (
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  user_email text not null default '',
+  joined_at timestamptz not null default now(),
+  primary key (workspace_id, user_id)
+);
+
 create table if not exists public.pots (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  workspace_id uuid references public.workspaces(id) on delete set null,
   name text not null,
   balance numeric(12,2) not null default 0,
   monthly_amount numeric(12,2) not null default 0,
@@ -1891,10 +2112,12 @@ create table if not exists public.pots (
 
 alter table public.pots add column if not exists monthly_amount numeric(12,2) not null default 0;
 alter table public.pots add column if not exists last_applied_month text;
+alter table public.pots add column if not exists workspace_id uuid references public.workspaces(id) on delete set null;
 
 create table if not exists public.transactions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  workspace_id uuid references public.workspaces(id) on delete set null,
   pot_id uuid references public.pots(id) on delete set null,
   pot_name text not null default 'Pot',
   pot_emoji text not null default '💰',
@@ -1907,10 +2130,12 @@ create table if not exists public.transactions (
 );
 
 alter table public.transactions add column if not exists is_auto boolean not null default false;
+alter table public.transactions add column if not exists workspace_id uuid references public.workspaces(id) on delete set null;
 
 create table if not exists public.auto_deductions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  workspace_id uuid references public.workspaces(id) on delete set null,
   pot_id uuid references public.pots(id) on delete set null,
   pot_name text not null default 'Pot',
   pot_emoji text not null default '💰',
@@ -1921,27 +2146,233 @@ create table if not exists public.auto_deductions (
   created_at timestamptz not null default now()
 );
 
+alter table public.auto_deductions add column if not exists workspace_id uuid references public.workspaces(id) on delete set null;
+
+create or replace function public.is_workspace_member(ws_id uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.workspace_members
+    where workspace_id = ws_id
+      and user_id = auth.uid()
+  );
+$$;
+
+create or replace function public.create_shared_workspace()
+returns public.workspaces
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_id uuid := auth.uid();
+  caller_email text := coalesce(auth.jwt() ->> 'email', '');
+  existing_ws public.workspaces;
+  new_ws public.workspaces;
+  code text;
+begin
+  if caller_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  select w.* into existing_ws
+  from public.workspaces w
+  join public.workspace_members wm on wm.workspace_id = w.id
+  where wm.user_id = caller_id
+  limit 1;
+
+  if existing_ws.id is not null then
+    return existing_ws;
+  end if;
+
+  loop
+    code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    exit when not exists (select 1 from public.workspaces where invite_code = code);
+  end loop;
+
+  insert into public.workspaces (name, invite_code, owner_id)
+  values ('Shared Pots', code, caller_id)
+  returning * into new_ws;
+
+  insert into public.workspace_members (workspace_id, user_id, user_email)
+  values (new_ws.id, caller_id, caller_email)
+  on conflict (workspace_id, user_id) do update set user_email = excluded.user_email;
+
+  update public.pots set workspace_id = new_ws.id where user_id = caller_id and workspace_id is null;
+  update public.transactions set workspace_id = new_ws.id where user_id = caller_id and workspace_id is null;
+  update public.auto_deductions set workspace_id = new_ws.id where user_id = caller_id and workspace_id is null;
+
+  return new_ws;
+end;
+$$;
+
+create or replace function public.join_shared_workspace(code_input text)
+returns public.workspaces
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_id uuid := auth.uid();
+  caller_email text := coalesce(auth.jwt() ->> 'email', '');
+  clean_code text := upper(regexp_replace(coalesce(code_input, ''), '[^A-Za-z0-9]', '', 'g'));
+  target_ws public.workspaces;
+  other_ws_id uuid;
+  member_count integer;
+begin
+  if caller_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  if length(clean_code) < 4 then
+    raise exception 'Please enter a valid invite code.';
+  end if;
+
+  select * into target_ws
+  from public.workspaces
+  where upper(regexp_replace(invite_code, '[^A-Za-z0-9]', '', 'g')) = clean_code
+  limit 1;
+
+  if target_ws.id is null then
+    raise exception 'Invite code not found. Double-check the code and try again.';
+  end if;
+
+  select workspace_id into other_ws_id
+  from public.workspace_members
+  where user_id = caller_id and workspace_id <> target_ws.id
+  limit 1;
+
+  if other_ws_id is not null then
+    raise exception 'Leave your current shared pots before joining another.';
+  end if;
+
+  if not exists (
+    select 1 from public.workspace_members
+    where workspace_id = target_ws.id and user_id = caller_id
+  ) then
+    select count(*) into member_count
+    from public.workspace_members
+    where workspace_id = target_ws.id;
+
+    if member_count >= 2 then
+      raise exception 'This shared pots group already has 2 users.';
+    end if;
+
+    insert into public.workspace_members (workspace_id, user_id, user_email)
+    values (target_ws.id, caller_id, caller_email);
+  else
+    update public.workspace_members
+    set user_email = caller_email
+    where workspace_id = target_ws.id and user_id = caller_id;
+  end if;
+
+  return target_ws;
+end;
+$$;
+
+create or replace function public.leave_shared_workspace(target_workspace_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_id uuid := auth.uid();
+  remaining_count integer;
+begin
+  if caller_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  delete from public.workspace_members
+  where workspace_id = target_workspace_id and user_id = caller_id;
+
+  select count(*) into remaining_count
+  from public.workspace_members
+  where workspace_id = target_workspace_id;
+
+  if remaining_count = 0 then
+    update public.pots set workspace_id = null, user_id = caller_id where workspace_id = target_workspace_id;
+    update public.transactions set workspace_id = null, user_id = caller_id where workspace_id = target_workspace_id;
+    update public.auto_deductions set workspace_id = null, user_id = caller_id where workspace_id = target_workspace_id;
+    delete from public.workspaces where id = target_workspace_id;
+  end if;
+end;
+$$;
+
+grant execute on function public.is_workspace_member(uuid) to authenticated;
+grant execute on function public.create_shared_workspace() to authenticated;
+grant execute on function public.join_shared_workspace(text) to authenticated;
+grant execute on function public.leave_shared_workspace(uuid) to authenticated;
+
+alter table public.workspaces enable row level security;
+alter table public.workspace_members enable row level security;
 alter table public.pots enable row level security;
 alter table public.transactions enable row level security;
 alter table public.auto_deductions enable row level security;
 
+drop policy if exists "Members read workspaces" on public.workspaces;
+create policy "Members read workspaces"
+  on public.workspaces for select
+  using (owner_id = auth.uid() or public.is_workspace_member(id));
+
+drop policy if exists "Owners manage workspaces" on public.workspaces;
+create policy "Owners manage workspaces"
+  on public.workspaces for all
+  using (owner_id = auth.uid())
+  with check (owner_id = auth.uid());
+
+drop policy if exists "Members read workspace members" on public.workspace_members;
+create policy "Members read workspace members"
+  on public.workspace_members for select
+  using (user_id = auth.uid() or public.is_workspace_member(workspace_id));
+
+drop policy if exists "Users manage own membership" on public.workspace_members;
+create policy "Users manage own membership"
+  on public.workspace_members for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
 drop policy if exists "Users manage own pots" on public.pots;
 create policy "Users manage own pots"
   on public.pots for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  )
+  with check (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  );
 
 drop policy if exists "Users manage own transactions" on public.transactions;
 create policy "Users manage own transactions"
   on public.transactions for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  )
+  with check (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  );
 
 drop policy if exists "Users manage own auto deductions" on public.auto_deductions;
 create policy "Users manage own auto deductions"
   on public.auto_deductions for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  )
+  with check (
+    (workspace_id is null and auth.uid() = user_id)
+    or (workspace_id is not null and public.is_workspace_member(workspace_id))
+  );
 
 do $$ begin
   alter publication supabase_realtime add table public.pots;
@@ -1958,6 +2389,16 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 
+do $$ begin
+  alter publication supabase_realtime add table public.workspaces;
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  alter publication supabase_realtime add table public.workspace_members;
+exception when duplicate_object then null;
+end $$;
+
 notify pgrst, 'reload schema';`;
 
         // DOM References
@@ -1965,13 +2406,26 @@ notify pgrst, 'reload schema';`;
         const authView = document.getElementById('auth-view');
         const dashboardView = document.getElementById('dashboard-view');
 
+        const authModeTabs = document.getElementById('auth-mode-tabs');
         const tabSignIn = document.getElementById('tab-signin');
         const tabSignUp = document.getElementById('tab-signup');
+        const authSubmodeHeader = document.getElementById('auth-submode-header');
+        const authSubmodeTitle = document.getElementById('auth-submode-title');
+        const authSubmodeDesc = document.getElementById('auth-submode-desc');
+        const authBackSignInBtn = document.getElementById('auth-back-signin-btn');
         const authForm = document.getElementById('auth-form');
+        const authEmailGroup = document.getElementById('auth-email-group');
         const authEmail = document.getElementById('auth-email');
+        const authPasswordGroup = document.getElementById('auth-password-group');
+        const authPasswordLabel = document.getElementById('auth-password-label');
+        const forgotPasswordBtn = document.getElementById('forgot-password-btn');
         const authPassword = document.getElementById('auth-password');
         const togglePasswordBtn = document.getElementById('toggle-password-btn');
         const togglePasswordIcon = document.getElementById('toggle-password-icon');
+        const authConfirmPasswordGroup = document.getElementById('auth-confirm-password-group');
+        const authConfirmPassword = document.getElementById('auth-confirm-password');
+        const toggleConfirmPasswordBtn = document.getElementById('toggle-confirm-password-btn');
+        const toggleConfirmPasswordIcon = document.getElementById('toggle-confirm-password-icon');
         const authSubmitBtn = document.getElementById('auth-submit-btn');
         const authSubmitLabel = document.getElementById('auth-submit-label');
         const authFeedback = document.getElementById('auth-feedback');
@@ -2072,12 +2526,30 @@ notify pgrst, 'reload schema';`;
         const reportsAnnualDiffMeta = document.getElementById('reports-annual-diff-meta');
         const reportsTrendList = document.getElementById('reports-trend-list');
 
-        // Settings Elements
+        // Settings & Shared Workspace Elements
         const settingsUserEmail = document.getElementById('settings-user-email');
         const settingsStorageMode = document.getElementById('settings-storage-mode');
         const settingsSyncBtn = document.getElementById('settings-sync-btn');
         const settingsCopySqlBtn = document.getElementById('settings-copy-sql-btn');
         const settingsSignOutBtn = document.getElementById('settings-signout-btn');
+        const sharedSetupRequired = document.getElementById('shared-setup-required');
+        const sharedCopySqlBtn = document.getElementById('shared-copy-sql-btn');
+        const sharedRetryBtn = document.getElementById('shared-retry-btn');
+        const sharedSoloPanel = document.getElementById('shared-solo-panel');
+        const sharedCreateBtn = document.getElementById('shared-create-btn');
+        const sharedCreateLabel = document.getElementById('shared-create-label');
+        const sharedJoinForm = document.getElementById('shared-join-form');
+        const sharedJoinInput = document.getElementById('shared-join-input');
+        const sharedJoinBtn = document.getElementById('shared-join-btn');
+        const sharedJoinLabel = document.getElementById('shared-join-label');
+        const sharedActivePanel = document.getElementById('shared-active-panel');
+        const sharedMembersSummary = document.getElementById('shared-members-summary');
+        const sharedCopyCodeBtn = document.getElementById('shared-copy-code-btn');
+        const sharedInviteCodeText = document.getElementById('shared-invite-code-text');
+        const sharedMembersList = document.getElementById('shared-members-list');
+        const sharedLeaveBtn = document.getElementById('shared-leave-btn');
+        const sharedLeaveLabel = document.getElementById('shared-leave-label');
+        const sharedError = document.getElementById('shared-error');
         const addAutoDeductBtn = document.getElementById('add-auto-deduct-btn');
         const emptyAddAutoDeductBtn = document.getElementById('empty-add-auto-deduct-btn');
         const autoDeductEmpty = document.getElementById('auto-deduct-empty');
@@ -2250,9 +2722,31 @@ notify pgrst, 'reload schema';`;
         }
 
         // Auth UI
+        function getAuthSubmitIdleLabel(mode) {
+          if (mode === 'signin') return 'Sign In';
+          if (mode === 'signup') return 'Create Account';
+          if (mode === 'forgot') return 'Send Reset Link';
+          if (mode === 'recovery') return 'Update Password';
+          return 'Continue';
+        }
+
         function setAuthMode(mode) {
           authMode = mode;
           authFeedback.classList.add('hidden');
+
+          const isTabsMode = mode === 'signin' || mode === 'signup';
+          if (authModeTabs) authModeTabs.classList.toggle('hidden', !isTabsMode);
+          if (authSubmodeHeader) authSubmodeHeader.classList.toggle('hidden', isTabsMode);
+
+          if (authEmailGroup) authEmailGroup.classList.toggle('hidden', mode === 'recovery');
+          if (authPasswordGroup) authPasswordGroup.classList.toggle('hidden', mode === 'forgot');
+          if (authConfirmPasswordGroup) {
+            authConfirmPasswordGroup.classList.toggle('hidden', mode !== 'recovery');
+          }
+          if (forgotPasswordBtn) {
+            forgotPasswordBtn.classList.toggle('hidden', mode !== 'signin');
+          }
+
           if (mode === 'signin') {
             tabSignIn.className =
               'min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 shadow-sm transition-colors whitespace-nowrap';
@@ -2260,18 +2754,38 @@ notify pgrst, 'reload schema';`;
               'min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors whitespace-nowrap';
             tabSignIn.setAttribute('aria-selected', 'true');
             tabSignUp.setAttribute('aria-selected', 'false');
-            authSubmitLabel.textContent = 'Sign In';
+            if (authPasswordLabel) authPasswordLabel.textContent = 'Password';
             authPassword.setAttribute('autocomplete', 'current-password');
-          } else {
+          } else if (mode === 'signup') {
             tabSignUp.className =
               'min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 shadow-sm transition-colors whitespace-nowrap';
             tabSignIn.className =
               'min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors whitespace-nowrap';
             tabSignUp.setAttribute('aria-selected', 'true');
             tabSignIn.setAttribute('aria-selected', 'false');
-            authSubmitLabel.textContent = 'Create Account';
+            if (authPasswordLabel) authPasswordLabel.textContent = 'Password';
             authPassword.setAttribute('autocomplete', 'new-password');
+          } else if (mode === 'forgot') {
+            if (authSubmodeTitle) authSubmodeTitle.textContent = 'Reset Password';
+            if (authSubmodeDesc) {
+              authSubmodeDesc.textContent =
+                'Enter your account email and we will send you a password reset link.';
+            }
+            if (authBackSignInBtn) authBackSignInBtn.textContent = 'Back to Sign In';
+          } else if (mode === 'recovery') {
+            if (authSubmodeTitle) authSubmodeTitle.textContent = 'Set New Password';
+            if (authSubmodeDesc) {
+              authSubmodeDesc.textContent =
+                'Choose a new password (at least 6 characters) for your account.';
+            }
+            if (authBackSignInBtn) authBackSignInBtn.textContent = 'Cancel';
+            if (authPasswordLabel) authPasswordLabel.textContent = 'New password';
+            authPassword.setAttribute('autocomplete', 'new-password');
+            authPassword.value = '';
+            if (authConfirmPassword) authConfirmPassword.value = '';
           }
+
+          authSubmitLabel.textContent = getAuthSubmitIdleLabel(mode);
         }
 
         function setAuthFeedback(message, isError) {
@@ -2289,6 +2803,33 @@ notify pgrst, 'reload schema';`;
         tabSignIn.addEventListener('click', () => setAuthMode('signin'));
         tabSignUp.addEventListener('click', () => setAuthMode('signup'));
 
+        if (forgotPasswordBtn) {
+          forgotPasswordBtn.addEventListener('click', () => {
+            setAuthMode('forgot');
+            authEmail.focus();
+          });
+        }
+
+        if (authBackSignInBtn) {
+          authBackSignInBtn.addEventListener('click', async () => {
+            if (authMode === 'recovery') {
+              isPasswordRecoveryMode = false;
+              if (window.location.hash || window.location.search.includes('type=recovery')) {
+                window.history.replaceState(null, '', window.location.pathname);
+              }
+              try {
+                await supabaseClient.auth.signOut();
+              } catch (_err) {}
+            }
+            setAuthMode('signin');
+            if (authEmail.value.trim()) {
+              authPassword.focus();
+            } else {
+              authEmail.focus();
+            }
+          });
+        }
+
         togglePasswordBtn.addEventListener('click', () => {
           const isHidden = authPassword.type === 'password';
           authPassword.type = isHidden ? 'text' : 'password';
@@ -2296,12 +2837,92 @@ notify pgrst, 'reload schema';`;
           refreshIcons();
         });
 
+        if (toggleConfirmPasswordBtn) {
+          toggleConfirmPasswordBtn.addEventListener('click', () => {
+            const isHidden = authConfirmPassword.type === 'password';
+            authConfirmPassword.type = isHidden ? 'text' : 'password';
+            toggleConfirmPasswordIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+            refreshIcons();
+          });
+        }
+
         authForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           authFeedback.classList.add('hidden');
 
           const email = authEmail.value.trim();
           const password = authPassword.value;
+
+          if (authMode === 'forgot') {
+            if (!email) {
+              setAuthFeedback('Please enter your email address.', true);
+              authEmail.focus();
+              return;
+            }
+
+            authSubmitBtn.disabled = true;
+            authSubmitLabel.textContent = 'Sending link...';
+
+            try {
+              const redirectTo = window.location.origin + window.location.pathname;
+              const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo,
+              });
+              if (error) throw error;
+              setAuthFeedback(
+                'Password reset email sent. Check your inbox and open the link to set a new password.',
+                false
+              );
+            } catch (err) {
+              setAuthFeedback(err.message || 'Could not send password reset email.', true);
+            } finally {
+              authSubmitBtn.disabled = false;
+              authSubmitLabel.textContent = getAuthSubmitIdleLabel(authMode);
+            }
+            return;
+          }
+
+          if (authMode === 'recovery') {
+            const confirmPassword = authConfirmPassword ? authConfirmPassword.value : '';
+            if (!password || password.length < 6) {
+              setAuthFeedback('New password must be at least 6 characters.', true);
+              authPassword.focus();
+              return;
+            }
+            if (password !== confirmPassword) {
+              setAuthFeedback('Passwords do not match.', true);
+              if (authConfirmPassword) authConfirmPassword.focus();
+              return;
+            }
+
+            authSubmitBtn.disabled = true;
+            authSubmitLabel.textContent = 'Updating password...';
+
+            try {
+              const { error } = await supabaseClient.auth.updateUser({ password });
+              if (error) throw error;
+              isPasswordRecoveryMode = false;
+              if (window.location.hash || window.location.search.includes('type=recovery')) {
+                window.history.replaceState(null, '', window.location.pathname);
+              }
+              authPassword.value = '';
+              if (authConfirmPassword) authConfirmPassword.value = '';
+              setAuthMode('signin');
+              const { data: sessionData } = await supabaseClient.auth.getSession();
+              if (sessionData && sessionData.session) {
+                handleSession(sessionData.session);
+                showToast('✓ Password updated');
+              } else {
+                setAuthFeedback('Password updated. You can now sign in with your new password.', false);
+              }
+            } catch (err) {
+              setAuthFeedback(err.message || 'Could not update password. Please request a new reset link.', true);
+            } finally {
+              authSubmitBtn.disabled = false;
+              authSubmitLabel.textContent = getAuthSubmitIdleLabel(authMode);
+            }
+            return;
+          }
 
           if (!email) {
             setAuthFeedback('Please enter your email address.', true);
@@ -2342,8 +2963,7 @@ notify pgrst, 'reload schema';`;
             setAuthFeedback(err.message || 'Authentication failed. Please try again.', true);
           } finally {
             authSubmitBtn.disabled = false;
-            authSubmitLabel.textContent =
-              authMode === 'signin' ? 'Sign In' : 'Create Account';
+            authSubmitLabel.textContent = getAuthSubmitIdleLabel(authMode);
           }
         });
 
@@ -2361,8 +2981,30 @@ notify pgrst, 'reload schema';`;
         dismissErrorBtn.addEventListener('click', clearDashboardError);
 
         // Supabase Data & Realtime Sync
+        function getScopeKey() {
+          if (!currentUser) return null;
+          return activeWorkspaceId ? String(activeWorkspaceId) : String(currentUser.id);
+        }
+
+        function isRowInActiveScope(row) {
+          if (!row || !currentUser) return false;
+          if (activeWorkspaceId) {
+            if (row.workspace_id) return String(row.workspace_id) === String(activeWorkspaceId);
+            return !row.user_id || String(row.user_id) === String(currentUser.id);
+          }
+          if (row.workspace_id) return false;
+          return !row.user_id || String(row.user_id) === String(currentUser.id);
+        }
+
+        function formatInviteCode(code) {
+          const clean = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+          if (clean.length === 8) return `${clean.slice(0, 4)}-${clean.slice(4)}`;
+          return clean || String(code || '').toUpperCase();
+        }
+
         function getMonthlyMetaStorageKey() {
-          return currentUser ? `pocket_pots_monthly_meta_${currentUser.id}` : null;
+          const scope = getScopeKey();
+          return scope ? `pocket_pots_monthly_meta_${scope}` : null;
         }
 
         function loadMonthlyMetaMap() {
@@ -2514,6 +3156,7 @@ notify pgrst, 'reload schema';`;
             last_applied_month: lastAppliedMonth,
             emoji: row.emoji || '💰',
             user_id: row.user_id,
+            workspace_id: row.workspace_id || null,
             created_at: row.created_at || null,
           };
         }
@@ -2533,7 +3176,8 @@ notify pgrst, 'reload schema';`;
         }
 
         function getTxStorageKey() {
-          return currentUser ? `pocket_pots_transactions_${currentUser.id}` : null;
+          const scope = getScopeKey();
+          return scope ? `pocket_pots_transactions_${scope}` : null;
         }
 
         function loadLocalTransactions() {
@@ -2577,6 +3221,7 @@ notify pgrst, 'reload schema';`;
                 : null,
             note: typeof row.note === 'string' ? row.note.trim() : '',
             is_auto: Boolean(row.is_auto),
+            workspace_id: row.workspace_id || null,
             created_at: row.created_at || new Date().toISOString(),
           };
         }
@@ -2701,7 +3346,7 @@ notify pgrst, 'reload schema';`;
             if (Array.isArray(data)) {
               const localById = new Map(transactions.map((t) => [String(t.id), t]));
               const remote = data
-                .filter((r) => !r.user_id || r.user_id === currentUser.id)
+                .filter((r) => isRowInActiveScope(r))
                 .map((r) => {
                   const matchedPot = pots.find((p) => String(p.id) === String(r.pot_id));
                   const localMatch = localById.get(String(r.id));
@@ -2756,14 +3401,26 @@ notify pgrst, 'reload schema';`;
               note: normalized.note,
               created_at: normalized.created_at,
             };
-            const fullPayload = hasSupabaseTxAutoCol
-              ? { ...corePayload, is_auto: Boolean(normalized.is_auto) }
-              : corePayload;
+            const fullPayload = {
+              ...corePayload,
+              ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(normalized.is_auto) } : {}),
+              ...(activeWorkspaceId && hasSupabaseSharingSchema
+                ? { workspace_id: activeWorkspaceId }
+                : {}),
+            };
 
             let res = await supabaseClient.from('transactions').insert([fullPayload]).select().single();
             if (res.error && isMissingColumnError(res.error)) {
-              hasSupabaseTxAutoCol = false;
-              res = await supabaseClient.from('transactions').insert([corePayload]).select().single();
+              if (/is_auto/i.test(res.error.message || '')) hasSupabaseTxAutoCol = false;
+              if (/workspace_id/i.test(res.error.message || '')) hasSupabaseSharingSchema = false;
+              const retryPayload = {
+                ...corePayload,
+                ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(normalized.is_auto) } : {}),
+                ...(activeWorkspaceId && hasSupabaseSharingSchema
+                  ? { workspace_id: activeWorkspaceId }
+                  : {}),
+              };
+              res = await supabaseClient.from('transactions').insert([retryPayload]).select().single();
             }
             if (
               res.error &&
@@ -2771,12 +3428,18 @@ notify pgrst, 'reload schema';`;
                 res.error.code === '42501' ||
                 /user_id/i.test(res.error.message || ''))
             ) {
-              const withUser = hasSupabaseTxAutoCol
-                ? { ...fullPayload, user_id: currentUser.id }
-                : { ...corePayload, user_id: currentUser.id };
+              const withUser = {
+                ...corePayload,
+                ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(normalized.is_auto) } : {}),
+                ...(activeWorkspaceId && hasSupabaseSharingSchema
+                  ? { workspace_id: activeWorkspaceId }
+                  : {}),
+                user_id: currentUser.id,
+              };
               res = await supabaseClient.from('transactions').insert([withUser]).select().single();
               if (res.error && isMissingColumnError(res.error)) {
-                hasSupabaseTxAutoCol = false;
+                if (/is_auto/i.test(res.error.message || '')) hasSupabaseTxAutoCol = false;
+                if (/workspace_id/i.test(res.error.message || '')) hasSupabaseSharingSchema = false;
                 res = await supabaseClient
                   .from('transactions')
                   .insert([{ ...corePayload, user_id: currentUser.id }])
@@ -2801,7 +3464,8 @@ notify pgrst, 'reload schema';`;
         }
 
         function getPotsStorageKey() {
-          return currentUser ? `pocket_pots_local_${currentUser.id}` : null;
+          const scope = getScopeKey();
+          return scope ? `pocket_pots_local_${scope}` : null;
         }
 
         function loadLocalPots() {
@@ -2864,6 +3528,7 @@ notify pgrst, 'reload schema';`;
           hasSupabaseTxAutoCol = true;
           hasSupabaseAutoDeductTable = true;
           hasSupabaseMonthlyCols = true;
+          hasSupabaseSharingSchema = true;
           fetchPots(true);
         });
 
@@ -3096,6 +3761,65 @@ notify pgrst, 'reload schema';`;
           }
         }
 
+        async function fetchSharedWorkspace() {
+          if (!currentUser) {
+            activeWorkspaceId = null;
+            activeWorkspace = null;
+            workspaceMembers = [];
+            return;
+          }
+
+          try {
+            const { data: myMembership, error: memberErr } = await supabaseClient
+              .from('workspace_members')
+              .select('workspace_id, user_id, user_email, joined_at')
+              .eq('user_id', currentUser.id)
+              .order('joined_at', { ascending: true })
+              .limit(1)
+              .maybeSingle();
+
+            if (memberErr) {
+              if (isMissingTableError(memberErr) || isMissingColumnError(memberErr)) {
+                hasSupabaseSharingSchema = false;
+              }
+              activeWorkspaceId = null;
+              activeWorkspace = null;
+              workspaceMembers = [];
+              return;
+            }
+
+            hasSupabaseSharingSchema = true;
+            if (!myMembership || !myMembership.workspace_id) {
+              activeWorkspaceId = null;
+              activeWorkspace = null;
+              workspaceMembers = [];
+              return;
+            }
+
+            activeWorkspaceId = myMembership.workspace_id;
+
+            const [wsRes, membersRes] = await Promise.all([
+              supabaseClient
+                .from('workspaces')
+                .select('id, name, invite_code, owner_id, created_at')
+                .eq('id', activeWorkspaceId)
+                .maybeSingle(),
+              supabaseClient
+                .from('workspace_members')
+                .select('workspace_id, user_id, user_email, joined_at')
+                .eq('workspace_id', activeWorkspaceId)
+                .order('joined_at', { ascending: true }),
+            ]);
+
+            activeWorkspace = wsRes.data || null;
+            workspaceMembers = Array.isArray(membersRes.data) ? membersRes.data : [myMembership];
+          } catch (_err) {
+            activeWorkspaceId = null;
+            activeWorkspace = null;
+            workspaceMembers = [];
+          }
+        }
+
         async function fetchPots(showSpinner = true, confirmSync = true) {
           if (!currentUser) return;
           if (activeSyncPromise) return activeSyncPromise;
@@ -3109,6 +3833,8 @@ notify pgrst, 'reload schema';`;
             let topUpsApplied = 0;
 
             try {
+              await fetchSharedWorkspace();
+
               const { data, error } = await supabaseClient
                 .from('pots')
                 .select('*')
@@ -3122,16 +3848,16 @@ notify pgrst, 'reload schema';`;
               hasSupabaseAutoDeductTable = true;
               supabaseSetupBanner.classList.add('hidden');
 
-              const filtered = (data || []).filter(
-                (row) => !row.user_id || row.user_id === currentUser.id
-              );
+              const filtered = (data || []).filter((row) => isRowInActiveScope(row));
 
-              // Detect whether Supabase public.pots already has the monthly columns
-              if (
-                filtered.length > 0 &&
-                !Object.prototype.hasOwnProperty.call(filtered[0], 'monthly_amount')
-              ) {
-                hasSupabaseMonthlyCols = false;
+              // Detect whether Supabase public.pots already has the monthly or workspace columns
+              if (filtered.length > 0) {
+                if (!Object.prototype.hasOwnProperty.call(filtered[0], 'monthly_amount')) {
+                  hasSupabaseMonthlyCols = false;
+                }
+                if (!Object.prototype.hasOwnProperty.call(filtered[0], 'workspace_id')) {
+                  hasSupabaseSharingSchema = false;
+                }
               }
 
               // If user created local pots while public.pots was missing and Supabase is empty, sync them up
@@ -3222,15 +3948,16 @@ notify pgrst, 'reload schema';`;
           unsubscribeRealtime();
           if (!currentUser) return;
 
+          const channelKey = activeWorkspaceId || currentUser.id;
           realtimeChannel = supabaseClient
-            .channel('pots-realtime-' + currentUser.id)
+            .channel('pots-realtime-' + channelKey)
             .on(
               'postgres_changes',
               { event: '*', schema: 'public', table: 'pots' },
               (payload) => {
                 const eventType = payload.eventType;
                 if (eventType === 'INSERT' && payload.new) {
-                  if (payload.new.user_id && payload.new.user_id !== currentUser.id) return;
+                  if (!isRowInActiveScope(payload.new)) return;
                   const next = normalizePot(payload.new);
                   const idx = pots.findIndex((p) => String(p.id) === String(next.id));
                   if (idx === -1) {
@@ -3241,7 +3968,7 @@ notify pgrst, 'reload schema';`;
                   }
                   renderDashboard();
                 } else if (eventType === 'UPDATE' && payload.new) {
-                  if (payload.new.user_id && payload.new.user_id !== currentUser.id) return;
+                  if (!isRowInActiveScope(payload.new)) return;
                   const next = normalizePot(payload.new);
                   const idx = pots.findIndex((p) => String(p.id) === String(next.id));
                   if (idx !== -1) {
@@ -3266,7 +3993,7 @@ notify pgrst, 'reload schema';`;
               (payload) => {
                 const eventType = payload.eventType;
                 if ((eventType === 'INSERT' || eventType === 'UPDATE') && payload.new) {
-                  if (payload.new.user_id && payload.new.user_id !== currentUser.id) return;
+                  if (!isRowInActiveScope(payload.new)) return;
                   if (realtimeTxSyncTimer) {
                     clearTimeout(realtimeTxSyncTimer);
                     realtimeTxSyncTimer = null;
@@ -3290,7 +4017,7 @@ notify pgrst, 'reload schema';`;
               (payload) => {
                 const eventType = payload.eventType;
                 if ((eventType === 'INSERT' || eventType === 'UPDATE') && payload.new) {
-                  if (payload.new.user_id && payload.new.user_id !== currentUser.id) return;
+                  if (!isRowInActiveScope(payload.new)) return;
                   const nextRule = normalizeAutoDeduction(payload.new);
                   autoDeductions = sortAutoDeductions([
                     nextRule,
@@ -3305,6 +4032,13 @@ notify pgrst, 'reload schema';`;
                   saveLocalAutoDeductions(autoDeductions);
                   renderAutoDeductions();
                 }
+              }
+            )
+            .on(
+              'postgres_changes',
+              { event: '*', schema: 'public', table: 'workspace_members' },
+              () => {
+                fetchSharedWorkspace().then(() => renderSettings());
               }
             )
             .subscribe();
@@ -3466,6 +4200,14 @@ notify pgrst, 'reload schema';`;
 
           const potLabel = pots.length === 1 ? '1 pot' : `${pots.length} pots`;
           const metaParts = [`<span>${potLabel}</span>`];
+
+          if (activeWorkspaceId) {
+            const memberCnt = Math.max(1, workspaceMembers.length);
+            metaParts.push('<span aria-hidden="true">·</span>');
+            metaParts.push(
+              `<span class="font-medium text-slate-600 dark:text-slate-300">Shared (${memberCnt})</span>`
+            );
+          }
 
           if (totalMonthly > 0) {
             metaParts.push('<span aria-hidden="true">·</span>');
@@ -3715,7 +4457,8 @@ notify pgrst, 'reload schema';`;
         }
 
         function getAutoDeductStorageKey() {
-          return currentUser ? `pocket_pots_auto_deductions_${currentUser.id}` : null;
+          const scope = getScopeKey();
+          return scope ? `pocket_pots_auto_deductions_${scope}` : null;
         }
 
         function normalizeAutoDeduction(row) {
@@ -3736,6 +4479,7 @@ notify pgrst, 'reload schema';`;
               typeof row.last_applied_month === 'string' && /^\d{4}-\d{2}$/.test(row.last_applied_month)
                 ? row.last_applied_month
                 : null,
+            workspace_id: row.workspace_id || null,
             created_at: row.created_at || new Date().toISOString(),
           };
         }
@@ -3812,7 +4556,7 @@ notify pgrst, 'reload schema';`;
 
             if (Array.isArray(data)) {
               const filtered = data
-                .filter((r) => !r.user_id || r.user_id === currentUser.id)
+                .filter((r) => isRowInActiveScope(r))
                 .map((r) => {
                   const matchedPot = pots.find((p) => String(p.id) === String(r.pot_id));
                   return normalizeAutoDeduction({
@@ -3851,7 +4595,7 @@ notify pgrst, 'reload schema';`;
             return normalized;
           }
 
-          const dbPayload = {
+          const coreAutoPayload = {
             pot_id: isUuid(normalized.pot_id) ? normalized.pot_id : null,
             pot_name: normalized.pot_name,
             pot_emoji: normalized.pot_emoji,
@@ -3861,17 +4605,34 @@ notify pgrst, 'reload schema';`;
             last_applied_month: normalized.last_applied_month,
             created_at: normalized.created_at,
           };
+          const dbPayload = {
+            ...coreAutoPayload,
+            ...(activeWorkspaceId && hasSupabaseSharingSchema
+              ? { workspace_id: activeWorkspaceId }
+              : {}),
+          };
 
           let res = await supabaseClient.from('auto_deductions').insert([dbPayload]).select().single();
+          if (res.error && isMissingColumnError(res.error)) {
+            hasSupabaseSharingSchema = false;
+            res = await supabaseClient.from('auto_deductions').insert([coreAutoPayload]).select().single();
+          }
           if (
             res.error &&
             (res.error.code === '23502' ||
               res.error.code === '42501' ||
               /user_id/i.test(res.error.message || ''))
           ) {
+            const withUser = {
+              ...coreAutoPayload,
+              ...(activeWorkspaceId && hasSupabaseSharingSchema
+                ? { workspace_id: activeWorkspaceId }
+                : {}),
+              user_id: currentUser.id,
+            };
             res = await supabaseClient
               .from('auto_deductions')
-              .insert([{ ...dbPayload, user_id: currentUser.id }])
+              .insert([withUser])
               .select()
               .single();
           }
@@ -4392,6 +5153,232 @@ notify pgrst, 'reload schema';`;
           });
         }
 
+        function isMissingSharingRpcError(error) {
+          if (!error) return false;
+          const msg = String(error.message || '').toLowerCase();
+          return (
+            isMissingTableError(error) ||
+            isMissingColumnError(error) ||
+            error.code === 'PGRST202' ||
+            error.code === '42883' ||
+            msg.includes('could not find the function') ||
+            msg.includes('does not exist')
+          );
+        }
+
+        function renderSharedWorkspace() {
+          if (!sharedSoloPanel || !sharedActivePanel) return;
+          if (sharedError) sharedError.classList.add('hidden');
+          leaveWorkspaceConfirmArmed = false;
+          if (sharedLeaveLabel) sharedLeaveLabel.textContent = 'Leave Shared Pots';
+
+          const needsSchema = storageMode !== 'local' && !hasSupabaseSharingSchema;
+          if (sharedSetupRequired) {
+            sharedSetupRequired.classList.toggle('hidden', !needsSchema);
+          }
+
+          if (activeWorkspaceId && activeWorkspace) {
+            sharedSoloPanel.classList.add('hidden');
+            sharedActivePanel.classList.remove('hidden');
+
+            if (sharedInviteCodeText) {
+              sharedInviteCodeText.textContent = formatInviteCode(activeWorkspace.invite_code);
+            }
+            const count = Math.max(1, workspaceMembers.length);
+            if (sharedMembersSummary) {
+              sharedMembersSummary.textContent =
+                count === 1
+                  ? '1 account connected · Ready for 2nd user'
+                  : `${count} accounts sharing these pots`;
+            }
+            if (sharedMembersList) {
+              const membersToRender =
+                workspaceMembers.length > 0
+                  ? workspaceMembers
+                  : [{ user_id: currentUser ? currentUser.id : '', user_email: currentUser ? currentUser.email : '' }];
+              sharedMembersList.innerHTML = membersToRender
+                .map((m) => {
+                  const isMe = currentUser && String(m.user_id) === String(currentUser.id);
+                  const displayEmail = m.user_email || (isMe && currentUser.email) || 'Connected member';
+                  return `
+                    <li class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-medium text-slate-900 dark:text-slate-100 truncate">${escapeHtml(displayEmail)}</span>
+                      ${
+                        isMe
+                          ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 font-semibold shrink-0">You</span>'
+                          : '<span class="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-medium shrink-0">Shared</span>'
+                      }
+                    </li>
+                  `;
+                })
+                .join('');
+            }
+          } else {
+            sharedSoloPanel.classList.remove('hidden');
+            sharedActivePanel.classList.add('hidden');
+          }
+        }
+
+        function showSharedError(msg) {
+          if (!sharedError) return;
+          sharedError.textContent = msg;
+          sharedError.classList.remove('hidden');
+        }
+
+        if (sharedCopySqlBtn) {
+          sharedCopySqlBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(SUPABASE_SETUP_SQL);
+              showToast('Supabase setup SQL copied');
+            } catch (_e) {
+              showSetupBanner('table');
+              setupSqlPreview.classList.remove('hidden');
+              toggleSqlBtn.textContent = 'Hide SQL';
+              setActiveTab('pots');
+            }
+          });
+        }
+
+        if (sharedRetryBtn) {
+          sharedRetryBtn.addEventListener('click', () => {
+            hasSupabaseSharingSchema = true;
+            fetchPots(true);
+          });
+        }
+
+        if (sharedCreateBtn) {
+          sharedCreateBtn.addEventListener('click', async () => {
+            if (!currentUser) return;
+            if (sharedError) sharedError.classList.add('hidden');
+            sharedCreateBtn.disabled = true;
+            if (sharedCreateLabel) sharedCreateLabel.textContent = 'Creating...';
+
+            try {
+              const { data, error } = await supabaseClient.rpc('create_shared_workspace');
+              if (error) {
+                if (isMissingSharingRpcError(error)) {
+                  hasSupabaseSharingSchema = false;
+                  renderSharedWorkspace();
+                  showSharedError('Run the updated Setup SQL in Supabase first to enable sharing.');
+                  return;
+                }
+                throw error;
+              }
+              if (data && data.id) {
+                activeWorkspaceId = data.id;
+                activeWorkspace = data;
+                saveLocalPots(pots);
+                saveLocalTransactions(transactions);
+                saveLocalAutoDeductions(autoDeductions);
+                await fetchPots(true, false);
+                showToast(`Shared invite code: ${formatInviteCode(data.invite_code)}`, 4000);
+              }
+            } catch (err) {
+              showSharedError(err.message || 'Could not create shared invite code.');
+            } finally {
+              sharedCreateBtn.disabled = false;
+              if (sharedCreateLabel) sharedCreateLabel.textContent = 'Create Invite Code';
+            }
+          });
+        }
+
+        if (sharedJoinForm) {
+          sharedJoinForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            if (sharedError) sharedError.classList.add('hidden');
+            const code = sharedJoinInput ? sharedJoinInput.value.trim() : '';
+            if (!code) {
+              showSharedError('Enter an invite code to join.');
+              if (sharedJoinInput) sharedJoinInput.focus();
+              return;
+            }
+
+            sharedJoinBtn.disabled = true;
+            if (sharedJoinLabel) sharedJoinLabel.textContent = 'Joining...';
+            try {
+              const { data, error } = await supabaseClient.rpc('join_shared_workspace', {
+                code_input: code,
+              });
+              if (error) {
+                if (isMissingSharingRpcError(error)) {
+                  hasSupabaseSharingSchema = false;
+                  renderSharedWorkspace();
+                  showSharedError('Run the updated Setup SQL in Supabase first to enable sharing.');
+                  return;
+                }
+                throw error;
+              }
+              if (data && data.id) {
+                pots = [];
+                transactions = [];
+                autoDeductions = [];
+                potsHeaderMonthKey = null;
+                reportsMonthKey = null;
+                activeWorkspaceId = data.id;
+                activeWorkspace = data;
+                if (sharedJoinInput) sharedJoinInput.value = '';
+                await fetchPots(true, false);
+                showToast('Connected to shared pots', 3500);
+              }
+            } catch (err) {
+              showSharedError(err.message || 'Could not join shared pots.');
+            } finally {
+              sharedJoinBtn.disabled = false;
+              if (sharedJoinLabel) sharedJoinLabel.textContent = 'Join';
+            }
+          });
+        }
+
+        if (sharedCopyCodeBtn) {
+          sharedCopyCodeBtn.addEventListener('click', async () => {
+            if (!activeWorkspace || !activeWorkspace.invite_code) return;
+            const formatted = formatInviteCode(activeWorkspace.invite_code);
+            try {
+              await navigator.clipboard.writeText(formatted);
+              showToast(`Copied invite code ${formatted}`);
+            } catch (_e) {
+              showToast(`Invite code: ${formatted}`, 4000);
+            }
+          });
+        }
+
+        if (sharedLeaveBtn) {
+          sharedLeaveBtn.addEventListener('click', async () => {
+            if (!currentUser || !activeWorkspaceId) return;
+            if (!leaveWorkspaceConfirmArmed) {
+              leaveWorkspaceConfirmArmed = true;
+              if (sharedLeaveLabel) sharedLeaveLabel.textContent = 'Tap again to leave';
+              return;
+            }
+
+            sharedLeaveBtn.disabled = true;
+            if (sharedLeaveLabel) sharedLeaveLabel.textContent = 'Leaving...';
+            try {
+              const { error } = await supabaseClient.rpc('leave_shared_workspace', {
+                target_workspace_id: activeWorkspaceId,
+              });
+              if (error) throw error;
+              pots = [];
+              transactions = [];
+              autoDeductions = [];
+              potsHeaderMonthKey = null;
+              reportsMonthKey = null;
+              activeWorkspaceId = null;
+              activeWorkspace = null;
+              workspaceMembers = [];
+              await fetchPots(true, false);
+              showToast('Left shared pots');
+            } catch (err) {
+              showSharedError(err.message || 'Could not leave shared pots.');
+            } finally {
+              sharedLeaveBtn.disabled = false;
+              leaveWorkspaceConfirmArmed = false;
+              if (sharedLeaveLabel) sharedLeaveLabel.textContent = 'Leave Shared Pots';
+            }
+          });
+        }
+
         function renderSettings() {
           if (settingsUserEmail) {
             settingsUserEmail.textContent = currentUser ? currentUser.email || '' : '';
@@ -4403,10 +5390,13 @@ notify pgrst, 'reload schema';`;
               settingsStorageMode.textContent = `Local browser storage (Supabase table missing)${syncedSuffix}`;
             } else if (!hasSupabaseMonthlyCols || !hasSupabaseTxTable) {
               settingsStorageMode.textContent = `Supabase synced (local fallback for newer fields)${syncedSuffix}`;
+            } else if (activeWorkspaceId) {
+              settingsStorageMode.textContent = `Shared Supabase Cloud sync active${syncedSuffix}`;
             } else {
               settingsStorageMode.textContent = `Supabase Cloud real-time sync active${syncedSuffix}`;
             }
           }
+          renderSharedWorkspace();
           renderAutoDeductions();
         }
 
@@ -6348,7 +7338,12 @@ notify pgrst, 'reload schema';`;
             return localPot;
           }
 
-          const insertData = hasSupabaseMonthlyCols ? payload : corePayload;
+          const insertData = {
+            ...(hasSupabaseMonthlyCols ? payload : corePayload),
+            ...(activeWorkspaceId && hasSupabaseSharingSchema
+              ? { workspace_id: activeWorkspaceId }
+              : {}),
+          };
           let result = await supabaseClient
             .from('pots')
             .insert([insertData])
@@ -6356,11 +7351,22 @@ notify pgrst, 'reload schema';`;
             .single();
 
           if (result.error && isMissingColumnError(result.error)) {
-            hasSupabaseMonthlyCols = false;
-            showSetupBanner('columns');
+            if (/monthly_amount|last_applied_month/i.test(result.error.message || '')) {
+              hasSupabaseMonthlyCols = false;
+              showSetupBanner('columns');
+            }
+            if (/workspace_id/i.test(result.error.message || '')) {
+              hasSupabaseSharingSchema = false;
+            }
+            const retryData = {
+              ...(hasSupabaseMonthlyCols ? payload : corePayload),
+              ...(activeWorkspaceId && hasSupabaseSharingSchema
+                ? { workspace_id: activeWorkspaceId }
+                : {}),
+            };
             result = await supabaseClient
               .from('pots')
-              .insert([corePayload])
+              .insert([retryData])
               .select()
               .single();
           }
@@ -6372,9 +7378,13 @@ notify pgrst, 'reload schema';`;
               result.error.code === '42501' ||
               /user_id/i.test(result.error.message || ''))
           ) {
-            const withUser = hasSupabaseMonthlyCols
-              ? { ...payload, user_id: currentUser.id }
-              : { ...corePayload, user_id: currentUser.id };
+            const withUser = {
+              ...(hasSupabaseMonthlyCols ? payload : corePayload),
+              ...(activeWorkspaceId && hasSupabaseSharingSchema
+                ? { workspace_id: activeWorkspaceId }
+                : {}),
+              user_id: currentUser.id,
+            };
             result = await supabaseClient
               .from('pots')
               .insert([withUser])
@@ -6382,8 +7392,13 @@ notify pgrst, 'reload schema';`;
               .single();
 
             if (result.error && isMissingColumnError(result.error)) {
-              hasSupabaseMonthlyCols = false;
-              showSetupBanner('columns');
+              if (/monthly_amount|last_applied_month/i.test(result.error.message || '')) {
+                hasSupabaseMonthlyCols = false;
+                showSetupBanner('columns');
+              }
+              if (/workspace_id/i.test(result.error.message || '')) {
+                hasSupabaseSharingSchema = false;
+              }
               result = await supabaseClient
                 .from('pots')
                 .insert([{ ...corePayload, user_id: currentUser.id }])
@@ -6478,10 +7493,15 @@ notify pgrst, 'reload schema';`;
 
               if (storageMode !== 'local' && hasSupabaseTxTable) {
                 try {
-                  const delRes = await supabaseClient
-                    .from('transactions')
-                    .delete()
-                    .not('id', 'is', null);
+                  let delQ = supabaseClient.from('transactions').delete();
+                  if (activeWorkspaceId && hasSupabaseSharingSchema) {
+                    delQ = delQ.eq('workspace_id', activeWorkspaceId);
+                  } else if (hasSupabaseSharingSchema) {
+                    delQ = delQ.is('workspace_id', null).eq('user_id', currentUser.id);
+                  } else {
+                    delQ = delQ.eq('user_id', currentUser.id);
+                  }
+                  const delRes = await delQ;
                   if (delRes.error && isMissingTableError(delRes.error)) {
                     hasSupabaseTxTable = false;
                   }
@@ -6559,15 +7579,27 @@ notify pgrst, 'reload schema';`;
                   note: mapped.note,
                   created_at: mapped.created_at,
                 }));
-                const payloads = hasSupabaseTxAutoCol
-                  ? slice.map((mapped, i) => ({ ...corePayloads[i], is_auto: Boolean(mapped.is_auto) }))
-                  : corePayloads;
+                const payloads = slice.map((mapped, i) => ({
+                  ...corePayloads[i],
+                  ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(mapped.is_auto) } : {}),
+                  ...(activeWorkspaceId && hasSupabaseSharingSchema
+                    ? { workspace_id: activeWorkspaceId }
+                    : {}),
+                }));
 
                 try {
                   let ins = await supabaseClient.from('transactions').insert(payloads).select();
                   if (ins.error && isMissingColumnError(ins.error)) {
-                    hasSupabaseTxAutoCol = false;
-                    ins = await supabaseClient.from('transactions').insert(corePayloads).select();
+                    if (/is_auto/i.test(ins.error.message || '')) hasSupabaseTxAutoCol = false;
+                    if (/workspace_id/i.test(ins.error.message || '')) hasSupabaseSharingSchema = false;
+                    const retryPayloads = slice.map((mapped, i) => ({
+                      ...corePayloads[i],
+                      ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(mapped.is_auto) } : {}),
+                      ...(activeWorkspaceId && hasSupabaseSharingSchema
+                        ? { workspace_id: activeWorkspaceId }
+                        : {}),
+                    }));
+                    ins = await supabaseClient.from('transactions').insert(retryPayloads).select();
                   }
                   if (
                     ins.error &&
@@ -6575,12 +7607,18 @@ notify pgrst, 'reload schema';`;
                       ins.error.code === '42501' ||
                       /user_id/i.test(ins.error.message || ''))
                   ) {
-                    const userPayloads = hasSupabaseTxAutoCol
-                      ? payloads.map((p) => ({ ...p, user_id: currentUser.id }))
-                      : corePayloads.map((p) => ({ ...p, user_id: currentUser.id }));
+                    const userPayloads = slice.map((mapped, i) => ({
+                      ...corePayloads[i],
+                      ...(hasSupabaseTxAutoCol ? { is_auto: Boolean(mapped.is_auto) } : {}),
+                      ...(activeWorkspaceId && hasSupabaseSharingSchema
+                        ? { workspace_id: activeWorkspaceId }
+                        : {}),
+                      user_id: currentUser.id,
+                    }));
                     ins = await supabaseClient.from('transactions').insert(userPayloads).select();
                     if (ins.error && isMissingColumnError(ins.error)) {
-                      hasSupabaseTxAutoCol = false;
+                      if (/is_auto/i.test(ins.error.message || '')) hasSupabaseTxAutoCol = false;
+                      if (/workspace_id/i.test(ins.error.message || '')) hasSupabaseSharingSchema = false;
                       ins = await supabaseClient
                         .from('transactions')
                         .insert(corePayloads.map((p) => ({ ...p, user_id: currentUser.id })))
@@ -6626,10 +7664,15 @@ notify pgrst, 'reload schema';`;
             if (importMode === 'replace') {
               if (storageMode !== 'local' && hasSupabaseAutoDeductTable) {
                 try {
-                  const delAuto = await supabaseClient
-                    .from('auto_deductions')
-                    .delete()
-                    .not('id', 'is', null);
+                  let delAutoQ = supabaseClient.from('auto_deductions').delete();
+                  if (activeWorkspaceId && hasSupabaseSharingSchema) {
+                    delAutoQ = delAutoQ.eq('workspace_id', activeWorkspaceId);
+                  } else if (hasSupabaseSharingSchema) {
+                    delAutoQ = delAutoQ.is('workspace_id', null).eq('user_id', currentUser.id);
+                  } else {
+                    delAutoQ = delAutoQ.eq('user_id', currentUser.id);
+                  }
+                  const delAuto = await delAutoQ;
                   if (delAuto.error && isMissingTableError(delAuto.error)) {
                     hasSupabaseAutoDeductTable = false;
                   }
@@ -6736,6 +7779,12 @@ notify pgrst, 'reload schema';`;
 
         // Session Lifecycle
         function handleSession(session) {
+          if (isPasswordRecoveryMode && session && session.user) {
+            setAuthMode('recovery');
+            showView('auth');
+            if (authPassword) authPassword.focus();
+            return;
+          }
           if (session && session.user) {
             const isNewUser = !currentUser || currentUser.id !== session.user.id;
             currentUser = session.user;
@@ -6748,6 +7797,7 @@ notify pgrst, 'reload schema';`;
             }
           } else {
             currentUser = null;
+            isPasswordRecoveryMode = false;
             pots = [];
             transactions = [];
             autoDeductions = [];
@@ -6756,6 +7806,11 @@ notify pgrst, 'reload schema';`;
             hasSupabaseTxAutoCol = true;
             hasSupabaseAutoDeductTable = true;
             hasSupabaseMonthlyCols = true;
+            hasSupabaseSharingSchema = true;
+            activeWorkspaceId = null;
+            activeWorkspace = null;
+            workspaceMembers = [];
+            leaveWorkspaceConfirmArmed = false;
             lastRolloverMonthChecked = null;
             lastAutoDeductDateChecked = null;
             lastSyncedAt = null;
@@ -6778,6 +7833,7 @@ notify pgrst, 'reload schema';`;
             closeAutoDeductModal();
             closePotHistoryModal();
             clearDashboardError();
+            if (authMode === 'recovery') setAuthMode('signin');
             showView('auth');
           }
         }
@@ -6817,7 +7873,15 @@ notify pgrst, 'reload schema';`;
 
         async function init() {
           refreshIcons();
-          supabaseClient.auth.onAuthStateChange((_event, session) => {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const searchParams = new URLSearchParams(window.location.search);
+          const urlErrorDesc =
+            hashParams.get('error_description') || searchParams.get('error_description');
+
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY') {
+              isPasswordRecoveryMode = true;
+            }
             handleSession(session);
           });
 
@@ -6825,6 +7889,10 @@ notify pgrst, 'reload schema';`;
             const { data, error } = await supabaseClient.auth.getSession();
             if (error) throw error;
             handleSession(data.session);
+            if (urlErrorDesc) {
+              setAuthFeedback(urlErrorDesc, true);
+              window.history.replaceState(null, '', window.location.pathname);
+            }
           } catch (err) {
             handleSession(null);
             setAuthFeedback(err.message || 'Unable to connect to authentication service.', true);
