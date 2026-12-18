@@ -805,6 +805,48 @@
                 </div>
                 <div id="reports-pots-list" class="space-y-4"></div>
               </div>
+
+              <!-- Monthly Spending by Pot Pie Chart -->
+              <div class="bg-white dark:bg-[#131A26] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+                  <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Spending Share</h2>
+                  <span id="reports-monthly-pie-range" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                </div>
+
+                <div
+                  id="reports-monthly-pie-empty"
+                  class="hidden py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+                >
+                  No spending recorded for this month yet.
+                </div>
+
+                <div
+                  id="reports-monthly-pie-content"
+                  class="flex flex-col md:flex-row md:items-center gap-6 md:gap-8"
+                >
+                  <div class="flex flex-col items-center shrink-0">
+                    <svg
+                      id="reports-monthly-pie-svg"
+                      viewBox="0 0 200 200"
+                      class="w-48 h-48 sm:w-56 sm:h-56 overflow-visible select-none"
+                      role="img"
+                      aria-label="Monthly spending by pot pie chart"
+                    ></svg>
+                    <div
+                      id="reports-monthly-pie-selection"
+                      class="mt-3.5 text-center min-h-[2.75rem] flex flex-col justify-center"
+                    >
+                      <p class="text-xs text-slate-500 dark:text-slate-400">Total monthly spend</p>
+                      <p class="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">£0.00</p>
+                    </div>
+                  </div>
+
+                  <div
+                    id="reports-monthly-pie-legend"
+                    class="flex-1 min-w-0 divide-y divide-slate-100 dark:divide-slate-800/80"
+                  ></div>
+                </div>
+              </div>
             </div>
 
             <!-- Reports Sub-Panel: Yearly -->
@@ -856,6 +898,48 @@
                 </div>
 
                 <div id="reports-trend-list" class="space-y-3"></div>
+              </div>
+
+              <!-- 12-Month Spending by Pot Pie Chart -->
+              <div class="bg-white dark:bg-[#131A26] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+                  <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Spending by Pot</h2>
+                  <span id="reports-yearly-pie-range" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                </div>
+
+                <div
+                  id="reports-yearly-pie-empty"
+                  class="hidden py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+                >
+                  No spending recorded in this 12-month period yet.
+                </div>
+
+                <div
+                  id="reports-yearly-pie-content"
+                  class="flex flex-col md:flex-row md:items-center gap-6 md:gap-8"
+                >
+                  <div class="flex flex-col items-center shrink-0">
+                    <svg
+                      id="reports-yearly-pie-svg"
+                      viewBox="0 0 200 200"
+                      class="w-48 h-48 sm:w-56 sm:h-56 overflow-visible select-none"
+                      role="img"
+                      aria-label="Spending by pot pie chart"
+                    ></svg>
+                    <div
+                      id="reports-yearly-pie-selection"
+                      class="mt-3.5 text-center min-h-[2.75rem] flex flex-col justify-center"
+                    >
+                      <p class="text-xs text-slate-500 dark:text-slate-400">Total 12-month spend</p>
+                      <p class="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">£0.00</p>
+                    </div>
+                  </div>
+
+                  <div
+                    id="reports-yearly-pie-legend"
+                    class="flex-1 min-w-0 divide-y divide-slate-100 dark:divide-slate-800/80"
+                  ></div>
+                </div>
               </div>
             </div>
 
@@ -2607,6 +2691,12 @@ notify pgrst, 'reload schema';`;
         const reportsNetMeta = document.getElementById('reports-net-meta');
         const reportsPotsEmpty = document.getElementById('reports-pots-empty');
         const reportsPotsList = document.getElementById('reports-pots-list');
+        const reportsMonthlyPieRange = document.getElementById('reports-monthly-pie-range');
+        const reportsMonthlyPieEmpty = document.getElementById('reports-monthly-pie-empty');
+        const reportsMonthlyPieContent = document.getElementById('reports-monthly-pie-content');
+        const reportsMonthlyPieSvg = document.getElementById('reports-monthly-pie-svg');
+        const reportsMonthlyPieSelection = document.getElementById('reports-monthly-pie-selection');
+        const reportsMonthlyPieLegend = document.getElementById('reports-monthly-pie-legend');
         const reportsAnnualRange = document.getElementById('reports-annual-range');
         const reportsAnnualBudgetLabel = document.getElementById('reports-annual-budget-label');
         const reportsAnnualBudget = document.getElementById('reports-annual-budget');
@@ -2617,6 +2707,12 @@ notify pgrst, 'reload schema';`;
         const reportsAnnualDiff = document.getElementById('reports-annual-diff');
         const reportsAnnualDiffMeta = document.getElementById('reports-annual-diff-meta');
         const reportsTrendList = document.getElementById('reports-trend-list');
+        const reportsYearlyPieRange = document.getElementById('reports-yearly-pie-range');
+        const reportsYearlyPieEmpty = document.getElementById('reports-yearly-pie-empty');
+        const reportsYearlyPieContent = document.getElementById('reports-yearly-pie-content');
+        const reportsYearlyPieSvg = document.getElementById('reports-yearly-pie-svg');
+        const reportsYearlyPieSelection = document.getElementById('reports-yearly-pie-selection');
+        const reportsYearlyPieLegend = document.getElementById('reports-yearly-pie-legend');
 
         // Settings & Shared Workspace Elements
         const settingsUserEmail = document.getElementById('settings-user-email');
@@ -6162,8 +6258,335 @@ notify pgrst, 'reload schema';`;
             })
             .join('');
 
+          renderPotPieChart(
+            monthlyPieChart,
+            [reportsMonthKey],
+            formatFullMonthLabel(reportsMonthKey),
+            'Total monthly spend'
+          );
+          renderPotPieChart(
+            yearlyPieChart,
+            trendMonths,
+            trendMonths.length > 0
+              ? trendMonths[trendMonths.length - 1] === trendMonths[0]
+                ? formatMonthLabel(trendMonths[0])
+                : `${formatMonthLabel(trendMonths[trendMonths.length - 1])} – ${formatMonthLabel(trendMonths[0])}`
+              : '',
+            'Total 12-month spend'
+          );
           renderReportsSearch();
         }
+
+        const REPORT_PIE_COLORS = [
+          '#10b981', // emerald
+          '#3b82f6', // blue
+          '#f59e0b', // amber
+          '#ef4444', // red
+          '#8b5cf6', // violet
+          '#06b6d4', // cyan
+          '#ec4899', // pink
+          '#84cc16', // lime
+          '#f97316', // orange
+          '#6366f1', // indigo
+          '#14b8a6', // teal
+          '#e11d48', // rose
+          '#0ea5e9', // sky
+          '#a855f7', // purple
+          '#eab308', // yellow
+        ];
+
+        const monthlyPieChart = {
+          rangeEl: reportsMonthlyPieRange,
+          emptyEl: reportsMonthlyPieEmpty,
+          contentEl: reportsMonthlyPieContent,
+          svgEl: reportsMonthlyPieSvg,
+          selectionEl: reportsMonthlyPieSelection,
+          legendEl: reportsMonthlyPieLegend,
+          items: [],
+          totalSpent: 0,
+          totalLabel: 'Total monthly spend',
+          selectedKey: null,
+        };
+
+        const yearlyPieChart = {
+          rangeEl: reportsYearlyPieRange,
+          emptyEl: reportsYearlyPieEmpty,
+          contentEl: reportsYearlyPieContent,
+          svgEl: reportsYearlyPieSvg,
+          selectionEl: reportsYearlyPieSelection,
+          legendEl: reportsYearlyPieLegend,
+          items: [],
+          totalSpent: 0,
+          totalLabel: 'Total 12-month spend',
+          selectedKey: null,
+        };
+
+        function polarToCartesian(cx, cy, r, angleDeg) {
+          const rad = ((angleDeg - 90) * Math.PI) / 180;
+          return {
+            x: cx + r * Math.cos(rad),
+            y: cy + r * Math.sin(rad),
+          };
+        }
+
+        function describePieSlicePath(cx, cy, r, startAngle, endAngle) {
+          const start = polarToCartesian(cx, cy, r, endAngle);
+          const end = polarToCartesian(cx, cy, r, startAngle);
+          const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+          return [
+            `M ${cx} ${cy}`,
+            `L ${start.x.toFixed(3)} ${start.y.toFixed(3)}`,
+            `A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(3)} ${end.y.toFixed(3)}`,
+            'Z',
+          ].join(' ');
+        }
+
+        function updatePotPieHighlight(chart) {
+          if (!chart || !chart.svgEl || !chart.legendEl || !chart.selectionEl) return;
+          const { items, totalSpent, selectedKey, totalLabel } = chart;
+          const activeItem = selectedKey ? items.find((i) => i.key === selectedKey) : null;
+
+          chart.svgEl.querySelectorAll('[data-pie-key]').forEach((el) => {
+            const key = el.getAttribute('data-pie-key');
+            if (!activeItem) {
+              el.style.opacity = '1';
+              el.style.transform = 'scale(1)';
+            } else if (key === activeItem.key) {
+              el.style.opacity = '1';
+              el.style.transform = 'scale(1.045)';
+            } else {
+              el.style.opacity = '0.32';
+              el.style.transform = 'scale(1)';
+            }
+          });
+
+          chart.legendEl.querySelectorAll('[data-pie-key]').forEach((btn) => {
+            const key = btn.getAttribute('data-pie-key');
+            const isSelected = Boolean(activeItem && key === activeItem.key);
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            btn.className = isSelected
+              ? 'w-full flex items-center justify-between gap-3 px-2.5 py-2 -mx-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 transition-colors text-left'
+              : 'w-full flex items-center justify-between gap-3 px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left';
+          });
+
+          if (activeItem) {
+            const pct = totalSpent > 0 ? Math.round((activeItem.spent / totalSpent) * 100) : 0;
+            const countLabel = activeItem.count === 1 ? '1 spend' : `${activeItem.count} spends`;
+            chart.selectionEl.innerHTML = `
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300 truncate max-w-[14rem]">
+                <span aria-hidden="true">${escapeHtml(activeItem.emoji)}</span>
+                ${escapeHtml(activeItem.name)} · ${pct}%
+              </p>
+              <p class="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                ${formatCurrency(activeItem.spent)}
+              </p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">${countLabel}</p>
+            `;
+          } else {
+            chart.selectionEl.innerHTML = `
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(totalLabel)}</p>
+              <p class="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                ${formatCurrency(totalSpent)}
+              </p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">Tap a slice or pot to inspect</p>
+            `;
+          }
+        }
+
+        function renderPotPieChart(chart, monthKeys, rangeLabel, totalLabel) {
+          if (!chart || !chart.svgEl || !chart.legendEl || !chart.emptyEl || !chart.contentEl) {
+            return;
+          }
+
+          if (chart.rangeEl) {
+            chart.rangeEl.textContent = rangeLabel || '';
+          }
+          chart.totalLabel = totalLabel || 'Total spend';
+
+          const monthSet = new Set(monthKeys || []);
+          const potMap = new Map();
+          sortPots(pots).forEach((pot) => {
+            const key = String(pot.id);
+            potMap.set(key, {
+              key,
+              name: pot.name,
+              emoji: pot.emoji || '💰',
+              spent: 0,
+              count: 0,
+            });
+          });
+
+          transactions.forEach((tx) => {
+            if (tx.type === 'add') return;
+            const d = new Date(tx.created_at);
+            if (Number.isNaN(d.getTime())) return;
+            if (!monthSet.has(getMonthKey(d))) return;
+
+            const matchedPot =
+              (tx.pot_id !== null &&
+                tx.pot_id !== undefined &&
+                pots.find((p) => String(p.id) === String(tx.pot_id))) ||
+              pots.find((p) => p.name.toLowerCase() === String(tx.pot_name || '').toLowerCase());
+            const key = matchedPot ? String(matchedPot.id) : `name:${tx.pot_name || 'Pot'}`;
+            const cur = potMap.get(key) || {
+              key,
+              name: matchedPot ? matchedPot.name : tx.pot_name || 'Pot',
+              emoji: matchedPot ? matchedPot.emoji || '💰' : tx.pot_emoji || '💰',
+              spent: 0,
+              count: 0,
+            };
+            cur.spent = roundMoney(cur.spent + (Number(tx.amount) || 0));
+            cur.count += 1;
+            potMap.set(key, cur);
+          });
+
+          const items = Array.from(potMap.values())
+            .sort((a, b) =>
+              String(a.name || '').localeCompare(String(b.name || ''), undefined, {
+                sensitivity: 'base',
+                numeric: true,
+              })
+            )
+            .map((item, idx) => ({
+              ...item,
+              color: REPORT_PIE_COLORS[idx % REPORT_PIE_COLORS.length],
+            }));
+
+          const totalSpent = roundMoney(items.reduce((s, item) => s + item.spent, 0));
+          chart.items = items;
+          chart.totalSpent = totalSpent;
+          chart.selectedKey =
+            chart.selectedKey && items.some((i) => i.key === chart.selectedKey)
+              ? chart.selectedKey
+              : null;
+
+          if (totalSpent <= 0) {
+            chart.svgEl.innerHTML = '';
+            chart.legendEl.innerHTML = '';
+            chart.contentEl.classList.add('hidden');
+            chart.emptyEl.classList.remove('hidden');
+            return;
+          }
+
+          chart.emptyEl.classList.add('hidden');
+          chart.contentEl.classList.remove('hidden');
+
+          const activeSlices = items.filter((item) => item.spent > 0);
+          const cx = 100;
+          const cy = 100;
+          const r = 88;
+          let svgMarkup = '';
+
+          if (activeSlices.length === 1) {
+            const only = activeSlices[0];
+            svgMarkup = `
+              <circle
+                cx="${cx}"
+                cy="${cy}"
+                r="${r}"
+                fill="${only.color}"
+                data-pie-key="${escapeHtml(only.key)}"
+                style="transform-origin: ${cx}px ${cy}px; transition: opacity 160ms ease, transform 160ms ease; cursor: pointer;"
+              >
+                <title>${escapeHtml(only.name)}: ${formatCurrency(only.spent)} (100%)</title>
+              </circle>
+            `;
+          } else {
+            let currentAngle = 0;
+            svgMarkup = activeSlices
+              .map((item, idx) => {
+                const sweep =
+                  idx === activeSlices.length - 1
+                    ? 360 - currentAngle
+                    : (item.spent / totalSpent) * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + sweep;
+                currentAngle = endAngle;
+                const pct = Math.round((item.spent / totalSpent) * 100);
+                const pathD = describePieSlicePath(cx, cy, r, startAngle, endAngle);
+                return `
+                  <path
+                    d="${pathD}"
+                    fill="${item.color}"
+                    class="stroke-white dark:stroke-[#131A26]"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                    data-pie-key="${escapeHtml(item.key)}"
+                    style="transform-origin: ${cx}px ${cy}px; transition: opacity 160ms ease, transform 160ms ease; cursor: pointer;"
+                  >
+                    <title>${escapeHtml(item.name)}: ${formatCurrency(item.spent)} (${pct}%)</title>
+                  </path>
+                `;
+              })
+              .join('');
+          }
+
+          chart.svgEl.innerHTML = svgMarkup;
+
+          chart.legendEl.innerHTML = items
+            .map((item) => {
+              const pct = totalSpent > 0 ? Math.round((item.spent / totalSpent) * 100) : 0;
+              const isZero = item.spent <= 0;
+              return `
+                <button
+                  type="button"
+                  data-pie-key="${escapeHtml(item.key)}"
+                  aria-pressed="false"
+                  class="w-full flex items-center justify-between gap-3 px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-left"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="w-3 h-3 rounded-full shrink-0 ${isZero ? 'opacity-35' : ''}"
+                      style="background-color: ${item.color};"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="text-base shrink-0 leading-none" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+                    <span class="text-sm font-medium truncate ${
+                      isZero
+                        ? 'text-slate-400 dark:text-slate-500'
+                        : 'text-slate-900 dark:text-slate-100'
+                    }">${escapeHtml(item.name)}</span>
+                  </div>
+                  <div class="text-right font-mono tabular-nums shrink-0 flex items-baseline gap-2">
+                    <span class="text-sm font-semibold ${
+                      isZero
+                        ? 'text-slate-400 dark:text-slate-500'
+                        : 'text-slate-900 dark:text-slate-100'
+                    }">${formatCurrency(item.spent)}</span>
+                    <span class="text-xs text-slate-400 dark:text-slate-500 w-9 text-right">${pct}%</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+
+          updatePotPieHighlight(chart);
+        }
+
+        function bindPotPieEvents(chart) {
+          if (!chart) return;
+          if (chart.svgEl) {
+            chart.svgEl.addEventListener('click', (e) => {
+              const slice = e.target.closest('[data-pie-key]');
+              if (!slice) return;
+              const key = slice.getAttribute('data-pie-key');
+              chart.selectedKey = chart.selectedKey === key ? null : key;
+              updatePotPieHighlight(chart);
+            });
+          }
+          if (chart.legendEl) {
+            chart.legendEl.addEventListener('click', (e) => {
+              const btn = e.target.closest('[data-pie-key]');
+              if (!btn) return;
+              const key = btn.getAttribute('data-pie-key');
+              chart.selectedKey = chart.selectedKey === key ? null : key;
+              updatePotPieHighlight(chart);
+            });
+          }
+        }
+
+        bindPotPieEvents(monthlyPieChart);
+        bindPotPieEvents(yearlyPieChart);
 
         function formatSearchTxDate(isoString) {
           const d = new Date(isoString);
